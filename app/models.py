@@ -5,143 +5,134 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
-Operator = Literal["eq", "neq", "gt", "gte", "lt", "lte", "in", "contains"]
-ConditionLogic = Literal["all", "any"]
-ActionType = Literal[
-    "fare_discount",
-    "ancillary_bundle",
-    "bonus_miles",
-    "seat_offer",
-    "upgrade_offer",
-    "message",
-]
-
-SUPPORTED_FIELDS = [
-    "channel",
-    "market",
-    "origin",
-    "destination",
-    "trip_type",
-    "cabin",
-    "fare_family",
-    "member_tier",
-    "booking_days_before_departure",
-    "passenger_type",
-    "passenger_count",
-    "basket_total",
-    "currency",
-    "route_group",
-    "corporate_account",
-    "itinerary_tags",
-]
+ProductCategory = Literal["fare", "baggage", "seat", "lounge", "meal", "wifi", "insurance"]
+TravelerProfile = Literal["general", "business", "family", "leisure", "student"]
 
 
-class Condition(BaseModel):
-    field: str = Field(..., description="Offer context field name to evaluate")
-    operator: Operator
-    value: Any
-
-
-class ConditionGroup(BaseModel):
-    logic: ConditionLogic = "all"
-    conditions: list[Condition] = Field(default_factory=list)
-
-
-class RuleAction(BaseModel):
-    type: ActionType
-    label: str
-    value: Any
-
-
-class RuleBase(BaseModel):
+class RetailProductBase(BaseModel):
+    product_code: str
     name: str
     description: str = ""
-    scene: str = Field(..., description="Offer scene such as pricing, bundling or loyalty")
+    category: ProductCategory
     enabled: bool = True
-    priority: int = 100
-    condition_group: ConditionGroup
-    actions: list[RuleAction] = Field(default_factory=list)
-
-
-class RuleCreate(RuleBase):
-    pass
-
-
-class RuleUpdate(RuleBase):
-    pass
-
-
-class Rule(RuleBase):
-    id: str
-
-
-class RuleListResponse(BaseModel):
-    total: int
-    items: list[Rule]
-
-
-class EvaluationInput(BaseModel):
-    channel: str = "direct_web"
-    market: str = "CN"
-    origin: str = "PVG"
-    destination: str = "SIN"
-    trip_type: str = "international"
-    cabin: str = "economy"
-    fare_family: str = "standard"
-    member_tier: str = "silver"
-    booking_days_before_departure: int = 21
-    passenger_type: str = "adult"
-    passenger_count: int = 1
-    basket_total: float = 1200.0
+    sale_price: float
     currency: str = "CNY"
-    route_group: str = "asia_short_haul"
-    corporate_account: bool = False
-    itinerary_tags: list[str] = Field(default_factory=list)
+    supported_channels: list[str] = Field(default_factory=list)
+    applicable_activity_codes: list[str] = Field(default_factory=list)
+    traveler_profiles: list[TravelerProfile] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
     attributes: dict[str, Any] = Field(default_factory=dict)
 
 
-class EvaluationResult(BaseModel):
-    matched_rule_ids: list[str]
-    matched_rules: list[Rule]
-    actions: list[RuleAction]
+class RetailProductCreate(RetailProductBase):
+    pass
+
+
+class RetailProductUpdate(RetailProductBase):
+    pass
+
+
+class RetailProduct(RetailProductBase):
+    id: str
+
+
+class ProductListResponse(BaseModel):
+    total: int
+    items: list[RetailProduct]
+
+
+class FareInfo(BaseModel):
+    fare_id: str
+    origin: str
+    destination: str
+    cabin: str
+    booking_class: str
+    fare_family: str
+    base_fare: float
+    taxes: float
+    total_fare: float
+    currency: str = "CNY"
+
+
+class ODServiceInfo(BaseModel):
+    od_key: str
+    trip_type: str
+    route_type: str
+    passenger_count: int = 1
+    service_tags: list[str] = Field(default_factory=list)
+
+
+class ExternalDependencies(BaseModel):
+    tag_dict: dict[str, str] = Field(default_factory=dict)
+    channel_dict: dict[str, str] = Field(default_factory=dict)
+    activity_dict: dict[str, str] = Field(default_factory=dict)
+
+
+class PackagingPreviewRequest(BaseModel):
+    request_id: str
+    channel: str
+    activity_code: str
+    traveler_profile: TravelerProfile = "general"
+    selected_product_codes: list[str] = Field(default_factory=list)
+    fare_info: FareInfo
+    od_service: ODServiceInfo
+    external_dependencies: ExternalDependencies
+
+
+class BundleComponent(BaseModel):
+    product_id: str
+    product_code: str
+    name: str
+    category: ProductCategory
+    sale_price: float
+    reason: str
+
+
+class BundleOffer(BaseModel):
+    bundle_code: str
+    bundle_name: str
+    target_scene: str
+    original_amount: float
+    bundle_amount: float
+    savings_amount: float
+    labels: list[str] = Field(default_factory=list)
+    components: list[BundleComponent] = Field(default_factory=list)
+
+
+class ViewDisplayCard(BaseModel):
+    title: str
+    subtitle: str
+    badge_texts: list[str] = Field(default_factory=list)
+    highlight_price: str
+    items: list[str] = Field(default_factory=list)
+
+
+class PackagingResponse(BaseModel):
+    inbound_contract_name: str
+    outbound_contract_name: str
+    bundles: list[BundleOffer]
+    view_display: list[ViewDisplayCard]
     trace: list[str]
 
 
-class MetaResponse(BaseModel):
-    operators: list[str]
-    action_types: list[str]
-    supported_fields: list[str]
-    sample_input: EvaluationInput
+class FieldDefinition(BaseModel):
+    field: str
+    type: str
+    required: bool
+    description: str
 
-    @classmethod
-    def sample(cls) -> "MetaResponse":
-        return cls(
-            operators=["eq", "neq", "gt", "gte", "lt", "lte", "in", "contains"],
-            action_types=[
-                "fare_discount",
-                "ancillary_bundle",
-                "bonus_miles",
-                "seat_offer",
-                "upgrade_offer",
-                "message",
-            ],
-            supported_fields=SUPPORTED_FIELDS,
-            sample_input=EvaluationInput(
-                channel="direct_web",
-                market="CN",
-                origin="PVG",
-                destination="LHR",
-                trip_type="international",
-                cabin="business",
-                fare_family="flex",
-                member_tier="gold",
-                booking_days_before_departure=45,
-                passenger_type="adult",
-                passenger_count=1,
-                basket_total=8200,
-                currency="CNY",
-                route_group="long_haul",
-                corporate_account=False,
-                itinerary_tags=["premium", "vip"],
-            ),
-        )
+
+class ModuleContract(BaseModel):
+    name: str
+    source_module: str
+    target_module: str
+    description: str
+    fields: list[FieldDefinition]
+    sample_payload: Any
+
+
+class ContractsResponse(BaseModel):
+    focus_modules: list[str]
+    note: str
+    contracts: list[ModuleContract]
+    sample_preview_request: PackagingPreviewRequest

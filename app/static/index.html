@@ -3,109 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>航空新零售 Offer 规则引擎</title>
+    <title>新零售核心模块原型</title>
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
     <div class="layout">
       <header class="hero">
         <div>
-          <p class="eyebrow">Airline Offer Engine</p>
-          <h1>航空公司新零售 Offer 规则引擎</h1>
+          <p class="eyebrow">Focused Core Modules</p>
+          <h1>新零售产品管理 + 新零售打包模型</h1>
           <p class="subtitle">
-            面向航空新零售转型的规则管理与模拟控制台，支持按销售渠道、航线、舱位、会员等级、提前预订天数等条件生成报价与附加服务推荐。
+            仅实现图片中的蓝色重点模块，优先定义模块之间的通信数据结构，并给出样本数据与打包预览结果。
           </p>
         </div>
-        <button id="refresh-button" class="secondary">刷新规则</button>
+        <button id="refresh-button" class="secondary">刷新数据</button>
       </header>
 
       <main class="grid">
-        <section class="panel">
+        <section class="panel span-2">
           <div class="panel-header">
             <div>
-              <h2>规则列表</h2>
-              <p>按优先级排序，命中的规则会输出一个或多个 Offer 动作。</p>
+              <h2>模块通信契约</h2>
+              <p>先定义模块之间的标准通信结构，再让产品管理和打包模型按统一结构交互。</p>
             </div>
           </div>
-          <div id="rules-list" class="rule-list"></div>
+          <div id="contracts-list" class="contract-list"></div>
         </section>
 
         <section class="panel">
           <div class="panel-header">
             <div>
-              <h2>Offer 模拟器</h2>
-              <p>输入一个旅客和行程场景，验证当前规则是否命中以及最终推荐结果。</p>
+              <h2>新零售产品管理</h2>
+              <p>维护“产品&价格信息”标准数据，供打包模型直接消费。</p>
             </div>
           </div>
+          <div id="products-list" class="rule-list"></div>
+        </section>
 
-          <form id="simulation-form" class="form-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>新零售打包模型</h2>
+              <p>输入产品候选集、运价信息、OD 服务和字典数据，输出打包结果与展示卡片。</p>
+            </div>
+          </div>
+          <form id="preview-form" class="form-grid">
             <label>
-              销售渠道
-              <input name="channel" value="direct_web" />
+              请求 ID
+              <input name="request_id" value="REQ-DEMO-001" />
             </label>
             <label>
-              出发地
-              <input name="origin" value="PVG" />
+              渠道
+              <input name="channel" value="direct_app" />
             </label>
             <label>
-              到达地
-              <input name="destination" value="LHR" />
+              活动编码
+              <input name="activity_code" value="summer_bundle" />
             </label>
             <label>
-              舱位
-              <input name="cabin" value="business" />
-            </label>
-            <label>
-              会员等级
-              <input name="member_tier" value="gold" />
-            </label>
-            <label>
-              提前预订天数
-              <input name="booking_days_before_departure" type="number" value="45" />
-            </label>
-            <label>
-              票价
-              <input name="basket_total" type="number" value="8200" step="0.01" />
-            </label>
-            <label>
-              旅客类型
-              <input name="passenger_type" value="adult" />
-            </label>
-            <label>
-              往返行程
-              <select name="trip_type">
-                <option value="round_trip" selected>往返</option>
-                <option value="one_way">单程</option>
+              客群
+              <select name="traveler_profile">
+                <option value="business">business</option>
+                <option value="family" selected>family</option>
+                <option value="leisure">leisure</option>
+                <option value="general">general</option>
               </select>
             </label>
             <label>
-              市场
-              <input name="market" value="CN" />
+              出发地
+              <input name="origin" value="SHA" />
             </label>
-            <label class="span-2">
-              已购附加服务标签（逗号分隔）
-              <input name="itinerary_tags" value="premium,meal" />
+            <label>
+              目的地
+              <input name="destination" value="SZX" />
             </label>
-            <label class="span-2">
-              航线分组
-              <input name="route_group" value="long_haul" />
+            <label>
+              舱位
+              <input name="cabin" value="economy" />
             </label>
-            <button class="primary span-2" type="submit">运行模拟</button>
+            <label>
+              Fare Family
+              <input name="fare_family" value="flex" />
+            </label>
+            <label>
+              Base Fare
+              <input name="base_fare" type="number" value="680" step="0.01" />
+            </label>
+            <label>
+              Taxes
+              <input name="taxes" type="number" value="120" step="0.01" />
+            </label>
+            <label>
+              总价
+              <input name="total_fare" type="number" value="800" step="0.01" />
+            </label>
+            <label>
+              OD 服务标签
+              <input name="service_tags" value="family,weekend" />
+            </label>
+            <button class="primary span-2" type="submit">生成打包预览</button>
           </form>
 
           <div class="result-grid">
             <div>
-              <h3>命中规则</h3>
-              <ul id="matched-rules" class="plain-list"></ul>
+              <h3>打包结果</h3>
+              <ul id="bundles-list" class="plain-list"></ul>
             </div>
             <div>
-              <h3>Offer 动作</h3>
-              <ul id="offer-actions" class="plain-list"></ul>
+              <h3>View 展示数据</h3>
+              <ul id="view-list" class="plain-list"></ul>
             </div>
           </div>
 
           <div>
-            <h3>命中轨迹</h3>
+            <h3>打包轨迹</h3>
             <pre id="trace-output" class="trace"></pre>
           </div>
         </section>
@@ -113,41 +124,29 @@
         <section class="panel span-2">
           <div class="panel-header">
             <div>
-              <h2>规则新增</h2>
-              <p>使用 JSON 快速录入一条新规则，便于产品和运营配置促销、捆绑销售、升舱和附加服务权益。</p>
+              <h2>产品新增</h2>
+              <p>向产品管理模块追加样本产品，供打包模型下一次预览直接消费。</p>
             </div>
           </div>
           <form id="create-form">
-            <textarea id="rule-json" rows="22">
+            <textarea id="product-json" rows="18">
 {
-  "name": "APP 国际线经济舱行李加购优惠",
-  "description": "移动端直销国际线提前购票旅客可获得行李加购优惠。",
-  "scene": "ancillary_bundle",
+  "product_code": "WIFI_STREAM",
+  "name": "空中影音 WIFI 包",
+  "description": "面向移动端家庭及休闲客群的空中上网产品。",
+  "category": "wifi",
   "enabled": true,
-  "priority": 90,
-  "condition_group": {
-    "logic": "all",
-    "conditions": [
-      { "field": "channel", "operator": "eq", "value": "mobile_app" },
-      { "field": "market", "operator": "eq", "value": "CN" },
-      { "field": "cabin", "operator": "eq", "value": "economy" },
-      { "field": "booking_days_before_departure", "operator": "gte", "value": 14 }
-    ]
-  },
-  "actions": [
-    {
-      "type": "ancillary_bundle",
-      "label": "加购托运行李立减",
-      "value": {
-        "code": "BAGGAGE_10_OFF",
-        "product": "checked_baggage",
-        "discount_percent": 10
-      }
-    }
-  ]
+  "sale_price": 35,
+  "currency": "CNY",
+  "supported_channels": ["direct_app", "direct_web"],
+  "tags": ["family", "leisure", "digital"],
+  "attributes": {
+    "max_devices": 2,
+    "content_level": "streaming"
+  }
 }
             </textarea>
-            <button type="submit" class="primary">新增规则</button>
+            <button type="submit" class="primary">新增产品</button>
           </form>
           <p id="create-status" class="status"></p>
         </section>
@@ -156,4 +155,4 @@
 
     <script src="/static/app.js"></script>
   </body>
-  </html>
+</html>

@@ -79,23 +79,36 @@ body {
   gap: 12px;
 }
 
-.rule-card {
+.rule-card,
+.contract-card {
   border: 1px solid #dbe5f1;
   border-radius: 12px;
   padding: 14px;
   background: #fbfdff;
 }
 
-.rule-card header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-
 .rule-card h3 {
   margin: 0 0 6px;
   font-size: 18px;
+}
+
+.chip-row,
+.module-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e9f1ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .rule-meta,
@@ -217,6 +230,79 @@ button.secondary {
   color: #2563eb;
 }
 
+.contract-list {
+  display: grid;
+  gap: 12px;
+}
+
+.module-badge {
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: #0ea5e9;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.module-badge.gray {
+  background: #94a3b8;
+}
+
+.inline-code {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #312e81;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+
+.stack-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #40566e;
+}
+
+.data-card {
+  border: 1px solid #dbe5f1;
+  border-radius: 12px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.highlight-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-left: 4px solid #ef4444;
+  background: #fff7f7;
+  color: #7f1d1d;
+}
+
+.result-card {
+  border: 1px solid #dbe5f1;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f8fbff;
+  margin-bottom: 10px;
+}
+
+.json-view {
+  padding: 14px;
+  min-height: 240px;
+  border-radius: 12px;
+  background: #111827;
+  color: #dbeafe;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
 @media (max-width: 960px) {
   .grid {
     grid-template-columns: 1fr;
@@ -227,7 +313,8 @@ button.secondary {
   }
 
   .form-grid,
-  .result-grid {
+  .result-grid,
+  .card-grid {
     grid-template-columns: 1fr;
   }
 

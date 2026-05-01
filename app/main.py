@@ -7,20 +7,28 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.models import EvaluationInput, MetaResponse, Rule, RuleCreate, RuleListResponse, RuleUpdate
-from app.repository import RuleRepository
-from app.rule_engine import evaluate_rules
+from app.models import (
+    ContractsResponse,
+    PackagingPreviewRequest,
+    PackagingResponse,
+    ProductListResponse,
+    RetailProduct,
+    RetailProductCreate,
+    RetailProductUpdate,
+)
+from app.packaging_service import build_packaging_result
+from app.repository import RetailRepository
 
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
 app = FastAPI(
-    title="Airline Offer Rule Engine",
-    description="A lightweight airline new retail offer rule engine with UI and APIs.",
-    version="0.1.0",
+    title="New Retail Core Modules",
+    description="Focused MVP for product management and packaging model.",
+    version="0.3.0",
 )
-app.state.repository = RuleRepository()
+app.state.repository = RetailRepository()
 
 app.add_middleware(
     CORSMiddleware,
@@ -33,7 +41,7 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
-def get_repository(request: Request) -> RuleRepository:
+def get_repository(request: Request) -> RetailRepository:
     return request.app.state.repository
 
 
@@ -47,46 +55,48 @@ def healthcheck() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/api/meta", response_model=MetaResponse)
-def get_meta() -> MetaResponse:
-    return MetaResponse.sample()
+@app.get("/api/contracts", response_model=ContractsResponse)
+def get_contracts(request: Request) -> ContractsResponse:
+    return get_repository(request).get_contracts()
 
 
-@app.get("/api/rules", response_model=RuleListResponse)
-def list_rules(request: Request) -> RuleListResponse:
-    rules = get_repository(request).list_rules()
-    return RuleListResponse(total=len(rules), items=rules)
+@app.get("/api/products", response_model=ProductListResponse)
+def list_products(request: Request) -> ProductListResponse:
+    products = get_repository(request).list_products()
+    return ProductListResponse(total=len(products), items=products)
 
 
-@app.get("/api/rules/{rule_id}", response_model=Rule)
-def get_rule(rule_id: str, request: Request) -> Rule:
-    rule = get_repository(request).get_rule(rule_id)
-    if rule is None:
-        raise HTTPException(status_code=404, detail="Rule not found")
-    return rule
+@app.get("/api/products/{product_id}", response_model=RetailProduct)
+def get_product(product_id: str, request: Request) -> RetailProduct:
+    product = get_repository(request).get_product(product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
 
 
-@app.post("/api/rules", response_model=Rule, status_code=201)
-def create_rule(payload: RuleCreate, request: Request) -> Rule:
-    return get_repository(request).create_rule(payload)
+@app.post("/api/products", response_model=RetailProduct, status_code=201)
+def create_product(payload: RetailProductCreate, request: Request) -> RetailProduct:
+    return get_repository(request).create_product(payload)
 
 
-@app.put("/api/rules/{rule_id}", response_model=Rule)
-def update_rule(rule_id: str, payload: RuleUpdate, request: Request) -> Rule:
-    rule = get_repository(request).update_rule(rule_id, payload)
-    if rule is None:
-        raise HTTPException(status_code=404, detail="Rule not found")
-    return rule
+@app.put("/api/products/{product_id}", response_model=RetailProduct)
+def update_product(
+    product_id: str, payload: RetailProductUpdate, request: Request
+) -> RetailProduct:
+    product = get_repository(request).update_product(product_id, payload)
+    if product is None:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
 
 
-@app.delete("/api/rules/{rule_id}", status_code=204)
-def delete_rule(rule_id: str, request: Request) -> None:
-    deleted = get_repository(request).delete_rule(rule_id)
+@app.delete("/api/products/{product_id}", status_code=204)
+def delete_product(product_id: str, request: Request) -> None:
+    deleted = get_repository(request).delete_product(product_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="Rule not found")
+        raise HTTPException(status_code=404, detail="Product not found")
 
 
-@app.post("/api/evaluate")
-def evaluate_offer(payload: EvaluationInput, request: Request) -> dict[str, object]:
-    rules = get_repository(request).list_rules()
-    return evaluate_rules(payload, rules).model_dump(mode="json")
+@app.post("/api/packaging/preview", response_model=PackagingResponse)
+def preview_packaging(payload: PackagingPreviewRequest, request: Request) -> PackagingResponse:
+    products = get_repository(request).list_products()
+    return build_packaging_result(payload, products)
