@@ -1,0 +1,155 @@
+{
+  "focus_modules": [
+    "新零售产品管理",
+    "新零售打包模型"
+  ],
+  "note": "当前阶段只实现图片中蓝色重点模块，并优先定义模块之间的通信数据结构与样本数据。",
+  "contracts": [
+    {
+      "name": "产品管理 -> 打包模型",
+      "source_module": "新零售产品管理",
+      "target_module": "新零售打包模型",
+      "description": "产品管理输出标准化产品与价格信息，供打包模型筛选、组合和定价。",
+      "fields": [
+        {
+          "field": "product_code",
+          "type": "string",
+          "required": true,
+          "description": "产品编码"
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "required": true,
+          "description": "产品名称"
+        },
+        {
+          "field": "category",
+          "type": "string",
+          "required": true,
+          "description": "产品分类，例如 fare、seat、baggage"
+        },
+        {
+          "field": "sale_price",
+          "type": "number",
+          "required": true,
+          "description": "销售价"
+        },
+        {
+          "field": "currency",
+          "type": "string",
+          "required": true,
+          "description": "币种"
+        },
+        {
+          "field": "supported_channels",
+          "type": "array[string]",
+          "required": true,
+          "description": "支持投放的渠道列表"
+        },
+        {
+          "field": "tags",
+          "type": "array[string]",
+          "required": false,
+          "description": "产品标签"
+        },
+        {
+          "field": "attributes",
+          "type": "object",
+          "required": false,
+          "description": "扩展属性，例如 cabin、route_type、refund_rule"
+        }
+      ],
+      "sample_payload": {
+        "product_code": "SEAT_PLUS",
+        "name": "前排优选座位",
+        "category": "seat",
+        "sale_price": 180,
+        "currency": "CNY",
+        "supported_channels": [
+          "direct_web",
+          "mobile_app"
+        ],
+        "tags": [
+          "premium",
+          "business"
+        ],
+        "attributes": {
+          "cabin": "economy",
+          "route_type": "domestic"
+        }
+      }
+    },
+    {
+      "name": "打包模型 -> View展示",
+      "source_module": "新零售打包模型",
+      "target_module": "View展示",
+      "description": "打包模型输出可展示的打包结果和价格摘要，供前端页面直接渲染。",
+      "fields": [
+        {
+          "field": "bundle_code",
+          "type": "string",
+          "required": true,
+          "description": "打包编码"
+        },
+        {
+          "field": "bundle_name",
+          "type": "string",
+          "required": true,
+          "description": "打包名称"
+        },
+        {
+          "field": "bundle_amount",
+          "type": "number",
+          "required": true,
+          "description": "打包价格"
+        },
+        {
+          "field": "savings_amount",
+          "type": "number",
+          "required": true,
+          "description": "节省金额"
+        },
+        {
+          "field": "labels",
+          "type": "array[string]",
+          "required": false,
+          "description": "展示标签"
+        },
+        {
+          "field": "components",
+          "type": "array[object]",
+          "required": true,
+          "description": "打包内包含的产品明细"
+        }
+      ],
+      "sample_payload": {
+        "bundle_code": "BUNDLE-BUSINESS-DIRECT_WEB",
+        "bundle_name": "商务出行优选包",
+        "bundle_amount": 7460,
+        "savings_amount": 220,
+        "labels": [
+          "商务出行",
+          "官网推荐"
+        ],
+        "components": [
+          {
+            "product_code": "FLEX_ECO",
+            "name": "经济舱灵活票",
+            "sale_price": 6800
+          },
+          {
+            "product_code": "SEAT_PLUS",
+            "name": "前排优选座位",
+            "sale_price": 180
+          },
+          {
+            "product_code": "LOUNGE_PASS",
+            "name": "休息室体验券",
+            "sale_price": 700
+          }
+        ]
+      }
+    }
+  ]
+}

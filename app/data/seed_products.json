@@ -1,0 +1,88 @@
+[
+  {
+    "id": "prod-fare-lite",
+    "product_code": "FARE_LITE",
+    "name": "经济舱 Lite 票价",
+    "description": "基础票价产品，不含托运行李和选座。",
+    "category": "fare",
+    "enabled": true,
+    "sale_price": 980,
+    "currency": "CNY",
+    "supported_channels": ["direct_app", "direct_web", "ota"],
+    "applicable_activity_codes": ["summer_bundle", "family_special"],
+    "traveler_profiles": ["general", "family", "leisure"],
+    "tags": ["base", "domestic"],
+    "attributes": {
+      "fare_family": "lite",
+      "cabin": "economy"
+    }
+  },
+  {
+    "id": "prod-bag-20kg",
+    "product_code": "BAG_20KG",
+    "name": "20KG 托运行李",
+    "description": "标准托运行李产品。",
+    "category": "baggage",
+    "enabled": true,
+    "sale_price": 120,
+    "currency": "CNY",
+    "supported_channels": ["direct_app", "direct_web"],
+    "applicable_activity_codes": ["summer_bundle", "family_special"],
+    "traveler_profiles": ["general", "family"],
+    "tags": ["bag", "upsell", "family"],
+    "attributes": {
+      "weight": "20kg"
+    }
+  },
+  {
+    "id": "prod-seat-front",
+    "product_code": "SEAT_FRONT",
+    "name": "前排优选座位",
+    "description": "适合商务旅客和高价值旅客的前排座位产品。",
+    "category": "seat",
+    "enabled": true,
+    "sale_price": 90,
+    "currency": "CNY",
+    "supported_channels": ["direct_app", "direct_web"],
+    "applicable_activity_codes": ["summer_bundle", "business_plus"],
+    "traveler_profiles": ["business", "general"],
+    "tags": ["seat", "business", "comfort"],
+    "attributes": {
+      "zone": "front"
+    }
+  },
+  {
+    "id": "prod-meal-kid",
+    "product_code": "MEAL_KID",
+    "name": "儿童餐",
+    "description": "家庭出行常见的餐食附加服务。",
+    "category": "meal",
+    "enabled": true,
+    "sale_price": 45,
+    "currency": "CNY",
+    "supported_channels": ["direct_app", "direct_web"],
+    "applicable_activity_codes": ["summer_bundle", "family_special"],
+    "traveler_profiles": ["family"],
+    "tags": ["family", "meal"],
+    "attributes": {
+      "meal_type": "kid"
+    }
+  },
+  {
+    "id": "prod-lounge-pass",
+    "product_code": "LOUNGE_PASS",
+    "name": "贵宾休息室",
+    "description": "适用于商务旅客的休息室产品。",
+    "category": "lounge",
+    "enabled": true,
+    "sale_price": 180,
+    "currency": "CNY",
+    "supported_channels": ["direct_web", "corporate"],
+    "applicable_activity_codes": ["business_plus"],
+    "traveler_profiles": ["business"],
+    "tags": ["business", "premium"],
+    "attributes": {
+      "terminal": "T2"
+    }
+  }
+]
